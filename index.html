@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Adam builds things</title>
+<meta name="claude:search" content="Adam’s personal website, with a playable lights-out puzzle and a small command terminal. Bold blue and yellow design about coding, building and solving problems.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2233b8;--deep:#141f7a;--ink:#fff;--sun:#ffd23f;--coral:#ff7a66;--on:#141f7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111a5c;--deep:#0a1040}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111a5c;--deep:#0a1040}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:24px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1}
+h1{font-size:clamp(4rem,14vw,9rem);font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(2rem,6vw,3.5rem);margin-bottom:20px}
+h3{font-size:1.5rem;color:var(--sun);margin-bottom:8px}
+.hero{display:flex;flex-wrap:wrap;gap:40px;align-items:center;min-height:85vh}
+.hero>div{flex:1 1 320px}
+.lead{font-size:1.35rem;max-width:30ch;margin:20px 0}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:400px}
+#board button{aspect-ratio:1;border:2px solid #ffffff55;border-radius:12px;background:var(--deep);cursor:pointer;transition:background .2s,transform .1s}
+#board button.on{background:var(--sun);border-color:var(--sun);box-shadow:0 0 24px #ffd23f99}
+#board button.hint{outline:4px solid var(--coral);outline-offset:2px}
+#board button:active{transform:scale(.9)}
+.btn{font:700 1rem "Atkinson Hyperlegible",sans-serif;background:var(--sun);color:var(--on);border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+.ghost{background:none;color:var(--ink);border:2px solid #fff8}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+section{padding:64px 0;border-top:2px dashed #ffffff44}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}
+#term{background:var(--deep);border-radius:16px;padding:20px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+#out{height:220px;overflow:auto;white-space:pre-wrap}
+#cmd{width:100%;background:none;border:0;border-bottom:2px solid var(--sun);color:var(--ink);font:inherit;padding:8px 0;font-size:16px}
+footer{padding:32px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style></head><body><main>
+<header class="hero">
+ <div>
+  <h1>Hi, I’m Adam.</h1>
+  <p class="lead">I code, I build things, and I can’t leave a good problem alone. Based in JC, New Jersey.</p>
+  <p>Think you’re a problem solver too? Turn off every light. Each tap also flips its neighbors.</p>
+  <div class="row"><a class="btn ghost" href="#me" style="text-decoration:none">More about me</a></div>
+ </div>
+ <div>
+  <div id="board" aria-label="Lights out puzzle"></div>
+  <p id="status" aria-live="polite" style="margin-top:14px"></p>
+  <div class="row"><button class="btn" id="new">New puzzle</button><button class="btn ghost" id="hint">Show a hint</button></div>
+ </div>
+</header>
+<section id="me">
+ <h2>What drives me</h2>
+ <div class="three">
+  <div><h3>Coding</h3><p>I like that an idea in my head can become something you can click. This page is a place to prove it.</p></div>
+  <div><h3>Building</h3><p>Making something is how I learn it. Start small, get it working, then make it better.</p></div>
+  <div><h3>Solving problems</h3><p>A bug is just a puzzle that hasn’t given up yet. I break it into pieces until one of them cracks.</p></div>
+ </div>
+</section>
+<section>
+ <h2>Ask my computer</h2>
+ <div id="term">
+  <div id="out" aria-live="polite">Type help and press Enter.</div>
+  <input id="cmd" aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help">
+ </div>
+</section>
+<footer>Built by Adam in New Jersey. Now go beat the puzzle.</footer>
+</main>
+<script>
+const board=document.getElementById('board'),status=document.getElementById('status');
+let lights,answer,moves,best=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+const cells=[...Array(25)].map((_,i)=>{const b=board.appendChild(document.createElement('button'));b.onclick=()=>press(i);return b});
+function flip(i){const r=i/5|0,c=i%5;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b;if(y>=0&&y<5&&x>=0&&x<5)lights[y*5+x]^=1});answer[i]^=1}
+function draw(){cells.forEach((b,i)=>{b.className=lights[i]?'on':'';b.setAttribute('aria-label','Light '+(i+1)+(lights[i]?' on':' off'))})}
+function fresh(){lights=Array(25).fill(0);answer=Array(25).fill(0);moves=0;while(!lights.some(Boolean))for(let n=0;n<6;n++)flip(Math.random()*25|0);draw();status.textContent=best?'Your best: '+best+' moves':'Tap any square to start.'}
+function press(i){if(!lights.some(Boolean))return;flip(i);moves++;draw();
+ if(lights.some(Boolean)){status.textContent='Moves: '+moves;return}
+ if(!best||moves<best){best=moves;try{localStorage.setItem('best',best)}catch(e){}}
+ status.textContent='You solved it in '+moves+' moves! Show Adam your score.'}
+document.getElementById('new').onclick=fresh;
+document.getElementById('hint').onclick=()=>{const i=answer.indexOf(1);if(i>=0&&lights.some(Boolean))cells[i].classList.add('hint')};
+fresh();
+const out=document.getElementById('out'),cmd=document.getElementById('cmd');
+const say={help:'Commands: about, skills, goal, joke, hire, clear\n(There is also a secret one.)',about:'Adam. JC, New Jersey. Builder and problem solver.',skills:'Coding, building things, solving problems.',goal:'Make the best website in class.',joke:'Why do programmers mix up Halloween and Christmas?\nBecause Oct 31 = Dec 25.',hire:'Great choice. Come find me in class.',win:'★ Secret found! You are officially a problem solver. ★'};
+cmd.onkeydown=e=>{if(e.key!=='Enter')return;const v=cmd.value.trim().toLowerCase();cmd.value='';if(!v)return;
+ if(v==='clear'){out.textContent='';return}
+ out.textContent+='\n> '+v+'\n'+(Object.hasOwn(say,v)?say[v]:'Unknown command. Try help.');out.scrollTop=out.scrollHeight};
+</script></body></html>
