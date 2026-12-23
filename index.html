@@ -35,6 +35,10 @@ section{padding:64px 0;border-top:2px dashed #ffffff44}
 #cmd{width:100%;background:none;border:0;border-bottom:2px solid var(--sun);color:var(--ink);font:inherit;padding:8px 0;font-size:16px}
 footer{padding:32px 0;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+.contact-form{display:grid;gap:14px;max-width:480px}
+.contact-form input,.contact-form textarea{width:100%;background:var(--deep);border:2px solid #ffffff44;border-radius:12px;padding:12px 16px;color:var(--ink);font:inherit}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--sun);outline:none}
+.contact-form button{justify-self:start}
 </style></head><body><main>
 <header class="hero">
  <div>
@@ -65,9 +69,15 @@ footer{padding:32px 0;text-align:center}
  </div>
 </section>
 <section id="contact">
- <h2>Contact me</h2>
- <p>Got a problem to solve or something to build? Email me at <a href="mailto:thirdakbar13@gmail.com" style="color:var(--sun)">thirdakbar13@gmail.com</a></p>
-</section>
+    <h2>Contact me</h2>
+    <p style="margin-bottom:20px">Got a problem to solve or something to build? Send me a message below.</p>
+    <form action="https://formspree.io/f/xbgypoay" method="POST" class="contact-form">
+      <input type="text" name="name" placeholder="Your name" required>
+      <input type="email" name="email" placeholder="Your email" required>
+      <textarea name="message" rows="4" placeholder="What are we building?" required></textarea>
+      <button type="submit" class="btn">Send message</button>
+    </form>
+  </section>
 <footer>Built by Adam in New Jersey. Now go beat the puzzle.</footer>
 </main>
 <script>
